@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DharmaBhav — Geo Pricing Wireframe (Card Only)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 12px; background: #f0f0f0; color: #111; }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 210px; background: #fff; border-right: 2px solid #888; flex-shrink: 0; display: flex; flex-direction: column; }
+  .main { flex: 1; overflow-y: auto; background: #f5f5f5; }
+
+  .logo-area { padding: 14px; text-align: center; border-bottom: 1px solid #ddd; }
+  .logo-box  { border: 1px solid #ccc; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #888; }
+  .nav-item { padding: 10px 16px; border-bottom: 1px dashed #eee; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; user-select: none; }
+  .nav-item:hover { background: #fafafa; }
+  .nav-item.active { background: #fff3e0; font-weight: bold; border-left: 3px solid #e87722; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .topbar h1 { font-size: 20px; font-weight: bold; }
+  .topbar .sub { font-size: 11px; color: #666; margin-top: 3px; }
+
+  .screen { display: none; padding: 22px 24px; }
+  .screen.active { display: block; }
+
+  .btn { border: 1px solid #333; padding: 7px 14px; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; border-radius: 3px; }
+  .btn:hover { background: #f0f0f0; }
+  .btn-primary { background: #e87722; color: #fff; border-color: #e87722; }
+  .btn-primary:hover { background: #cf6610; }
+  .btn-sm { padding: 4px 10px; font-size: 10px; }
+
+  .stat-row { display: flex; gap: 12px; margin: 14px 0 16px; flex-wrap: wrap; }
+  .stat-card { border: 1px solid #ccc; background: #fff; padding: 11px 16px; border-radius: 4px; min-width: 120px; }
+  .stat-card .lbl { font-size: 10px; color: #777; }
+  .stat-card .val { font-size: 20px; font-weight: bold; margin-top: 3px; }
+  .val.orange { color: #e87722; }
+  .val.green  { color: #2a8; }
+  .val.red    { color: #c00; }
+
+  .banner { border: 1px dashed #e87722; background: #fff8ee; padding: 9px 14px; font-size: 11px; color: #a05000; margin-bottom: 14px; border-radius: 3px; }
+  .callout { border-left: 3px solid #e87722; background: #fff8ee; padding: 8px 12px; font-size: 11px; color: #a05000; margin-bottom: 12px; }
+  /* card-only info banner — blue tint */
+  .info-banner { border: 1px dashed #3a7bd5; background: #eef4ff; padding: 9px 14px; font-size: 11px; color: #1a4a90; margin-bottom: 14px; border-radius: 3px; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th { background: #f0f0f0; border: 1px solid #bbb; padding: 8px 10px; text-align: left; font-size: 11px; font-weight: bold; }
+  td { border: 1px solid #ddd; padding: 8px 10px; vertical-align: middle; font-size: 11px; }
+  tr:hover td { background: #fafafa; }
+
+  .img-ph { width: 36px; height: 36px; border: 1px solid #ccc; background: #eee; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #999; flex-shrink: 0; }
+  .geo-tag { display: inline-block; border: 1px solid #aaa; padding: 2px 5px; font-size: 10px; margin: 1px; background: #f0f4ff; border-radius: 2px; }
+  .badge-green { border: 1px solid #2a8; padding: 2px 8px; font-size: 10px; color: #2a8; border-radius: 2px; }
+  .warn { color: #c00; font-size: 10px; }
+
+  /* card badge shown instead of gateway column */
+  .card-badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #aaa; padding: 2px 8px; font-size: 10px; background: #f8f8f8; border-radius: 2px; color: #333; }
+
+  .al { text-decoration: underline; cursor: pointer; margin-right: 8px; font-size: 11px; color: #333; }
+  .al:hover { color: #000; }
+  .al.geo { color: #e87722; font-weight: bold; }
+  .al.del { color: #c00; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .overlay.open { display: flex; }
+  .modal-box { background: #fff; border: 2px solid #333; width: 720px; max-width: 95vw; max-height: 90vh; overflow-y: auto; border-radius: 4px; }
+  .modal-head { background: #222; color: #fff; padding: 9px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+  .modal-close { cursor: pointer; font-size: 18px; line-height: 1; }
+  .modal-body { padding: 18px; }
+
+  .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .form-row label { width: 150px; font-size: 11px; color: #555; flex-shrink: 0; }
+  .form-row input, .form-row select { border: 1px solid #aaa; padding: 5px 8px; font-size: 11px; border-radius: 2px; }
+  .hint { font-size: 10px; color: #888; }
+  .sec-head { font-size: 11px; font-weight: bold; color: #444; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .note { border: 1px dashed #aaa; background: #fffde7; padding: 8px 10px; font-size: 11px; color: #555; margin-top: 8px; border-radius: 2px; }
+
+  .geo-tbl { width: 100%; border-collapse: collapse; }
+  .geo-tbl th { background: #eee; border: 1px solid #aaa; padding: 6px 9px; font-size: 10px; text-align: left; }
+  .geo-tbl td { border: 1px solid #ddd; padding: 7px 9px; font-size: 11px; }
+  .geo-tbl input { border: 1px solid #bbb; padding: 3px 6px; width: 100px; font-size: 11px; }
+
+  .tog { display: inline-block; width: 32px; height: 16px; border: 1px solid #aaa; border-radius: 10px; background: #ccc; position: relative; cursor: pointer; vertical-align: middle; }
+  .tog.on { background: #3c3; border-color: #2a8; }
+  .tog::after { content: ''; position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 50%; top: 1px; left: 1px; }
+  .tog.on::after { left: auto; right: 1px; }
+
+  .breadcrumb { font-size: 10px; color: #888; margin-bottom: 12px; }
+  .breadcrumb span { color: #333; font-weight: bold; }
+
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 10px 0; }
+  .fbox { border: 1px solid #888; padding: 7px 10px; font-size: 10px; background: #fafafa; text-align: center; min-width: 90px; }
+  .farr { padding: 0 5px; font-size: 14px; color: #888; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .pkg-name  { font-weight: bold; font-size: 12px; }
+  .pkg-slug  { font-size: 10px; color: #888; }
+  .pkg-price { font-weight: bold; color: #e87722; }
+
+  /* stripe logo text */
+  .stripe-label { font-size: 10px; color: #635bff; font-weight: bold; border: 1px solid #635bff; padding: 1px 6px; border-radius: 2px; background: #f5f4ff; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ════ SIDEBAR ════ -->
+  <div class="sidebar">
+    <div class="logo-area"><div class="logo-box">[DharmaBhav Logo]</div></div>
+    <div style="padding:10px 0;">
+      <div class="nav-item active" onclick="showScreen('items', this)"><span>📦</span> Item Management</div>
+      <div class="nav-item" onclick="showScreen('categories', this)"><span>🗂</span> Category Management</div>
+      <div class="nav-item" onclick="showScreen('orders', this)"><span>📋</span> Order Management</div>
+      <div class="nav-item" onclick="showScreen('packages', this)"><span>🎁</span> Package Builder</div>
+      <div class="nav-item" onclick="showScreen('users', this)"><span>👤</span> User Management</div>
+      <div class="nav-item" onclick="showScreen('geosettings', this)" style="margin-top:8px;color:#e87722"><span>🌍</span> Geo Pricing Settings</div>
+    </div>
+  </div>
+
+  <!-- ════ MAIN ════ -->
+  <div class="main">
+
+    <!-- ── ITEM MANAGEMENT ── -->
+    <div id="screen-items" class="screen active">
+      <div class="breadcrumb">CMS Admin → <span>Item Management</span></div>
+      <div class="topbar">
+        <div>
+          <h1>Inventory Items</h1>
+          <div class="sub">Set base prices and country-specific geo prices for each item.</div>
+        </div>
+        <button class="btn btn-primary">+ Add Item</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Total Items</div><div class="val">6</div></div>
+        <div class="stat-card"><div class="lbl">Countries Configured</div><div class="val green">3</div></div>
+        <div class="stat-card"><div class="lbl">Missing Geo Price</div><div class="val red">2</div></div>
+      </div>
+
+      <div class="info-banner">
+        💳 <strong>Payment method: Card only (Stripe).</strong> All countries pay via card. You only need to set the price and currency per country — no gateway selection needed.
+      </div>
+      <div class="banner">
+        🌍 <strong>Geo Pricing is ON.</strong> Items without geo prices will show the base NPR price to all users. Click <u>🌍 Geo Price</u> on any item to configure per-country prices.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Item Details</th>
+            <th>Base Price (NPR)</th>
+            <th>Geo Prices Configured</th>
+            <th>SKU</th>
+            <th>Categories</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Agarbatti</strong><br><span style="color:#888">10x agarbatti</span></td>
+            <td>रू 99</td>
+            <td><span class="geo-tag">🇺🇸 $1.2</span><span class="geo-tag">🇮🇳 ₹99</span></td>
+            <td>STS-111</td>
+            <td><span class="geo-tag" style="background:#edf4ff">Krischl Puja</span></td>
+            <td><span class="badge-green">In Stock</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('item-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>White Cloth</strong><br><span style="color:#888">1 meter white cloth</span></td>
+            <td>रू 199</td>
+            <td><span class="geo-tag">🇺🇸 $2.4</span><span class="geo-tag">🇮🇳 ₹199</span><span class="geo-tag">🇬🇧 £1.5</span></td>
+            <td>1001</td>
+            <td><span class="geo-tag" style="background:#edf4ff">Krischl Puja</span><span class="geo-tag" style="background:#edf4ff">Naagh Puja</span></td>
+            <td><span class="badge-green">In Stock</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('item-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Cow Milk</strong><br><span style="color:#888">1 ltr of holy desi cow milk</span></td>
+            <td>रू 100</td>
+            <td><span class="warn">⚠ Not set — base NPR shown to all</span></td>
+            <td>M-001</td>
+            <td><span class="geo-tag" style="background:#edf4ff">Naagh Puja</span></td>
+            <td><span class="badge-green">In Stock</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('item-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Cow Ghee</strong><br><span style="color:#888">Pure ghee - 1/2 ltr</span></td>
+            <td>रू 399</td>
+            <td><span class="warn">⚠ Not set — base NPR shown to all</span></td>
+            <td>GH-001</td>
+            <td><span class="geo-tag" style="background:#edf4ff">Naagh Puja</span></td>
+            <td><span class="badge-green">In Stock</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('item-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── PACKAGE BUILDER ── -->
+    <div id="screen-packages" class="screen">
+      <div class="breadcrumb">CMS Admin → <span>Package Builder</span></div>
+      <div class="topbar">
+        <div>
+          <h1>Offering Packages</h1>
+          <div class="sub">Manage and organize ritual item bundles for temple offerings.</div>
+        </div>
+        <button class="btn btn-primary">+ Create Package</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Total Packages</div><div class="val">12</div></div>
+        <div class="stat-card"><div class="lbl">Active</div><div class="val green">12</div></div>
+        <div class="stat-card"><div class="lbl">Inactive</div><div class="val">0</div></div>
+        <div class="stat-card"><div class="lbl">Avg. Price</div><div class="val orange">रू 1,362</div></div>
+        <div class="stat-card"><div class="lbl">With Geo Price</div><div class="val green">8</div></div>
+        <div class="stat-card"><div class="lbl">Missing Geo Price</div><div class="val red">4</div></div>
+      </div>
+
+      <div class="info-banner">
+        💳 <strong>Payment method: Card only (Stripe).</strong> All countries pay via card. You only need to set the price and currency per country.
+      </div>
+      <div class="banner">
+        🌍 <strong>Geo Pricing is ON for Packages.</strong> Package prices are set manually — NOT auto-calculated from item prices. Click <u>🌍 Geo Price</u> to configure per-country pricing.
+      </div>
+      <div class="callout">
+        ☝ <strong>Important:</strong> Package geo price is the price of the whole bundle as sold to the customer. Independent of individual item costs.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Description</th>
+            <th>Items</th>
+            <th>Base Price (NPR)</th>
+            <th>Geo Prices Configured</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Saraswati Mata Puja</div><div class="pkg-slug">/saraswati-mata-puja</div></div>
+              </div>
+            </td>
+            <td style="font-size:10px;color:#555">• Mango Leaves<br>• Agarbatti or...</td>
+            <td style="text-align:center"><span style="border:1px solid #aaa;border-radius:50%;padding:2px 7px">2</span></td>
+            <td class="pkg-price">रू 170</td>
+            <td><span class="geo-tag">🇺🇸 $2.5</span><span class="geo-tag">🇮🇳 ₹149</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('pkg-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Lord Shiva Puja</div><div class="pkg-slug">/lord-shiva-puja</div></div>
+              </div>
+            </td>
+            <td style="font-size:10px;color:#555">1. Abhishekam (Holy Bath)<br>2. Bel Patra...</td>
+            <td style="text-align:center"><span style="border:1px solid #aaa;border-radius:50%;padding:2px 7px">4</span></td>
+            <td class="pkg-price">रू 3,999</td>
+            <td><span class="geo-tag">🇺🇸 $35</span><span class="geo-tag">🇮🇳 ₹2,999</span><span class="geo-tag">🇬🇧 £28</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('pkg-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Lord Vishnu Puja</div><div class="pkg-slug">/lord-vishnu-puja</div></div>
+              </div>
+            </td>
+            <td style="font-size:10px;color:#555">1. Fresh Flowers<br>2. Tulsi Leaves...</td>
+            <td style="text-align:center"><span style="border:1px solid #aaa;border-radius:50%;padding:2px 7px">2</span></td>
+            <td class="pkg-price">रू 3,499</td>
+            <td><span class="warn">⚠ Not set — base NPR shown to all</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('pkg-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Shree Ganesh Puja</div><div class="pkg-slug">/shree-ganesh-puja</div></div>
+              </div>
+            </td>
+            <td style="font-size:10px;color:#555">1. Kumkum<br>2. Chandan/Sandalwood...</td>
+            <td style="text-align:center"><span style="border:1px solid #aaa;border-radius:50%;padding:2px 7px">3</span></td>
+            <td class="pkg-price">रू 130</td>
+            <td><span class="warn">⚠ Not set — base NPR shown to all</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al">Edit</span>
+              <span class="al geo" onclick="openModal('pkg-modal')">🌍 Geo Price</span>
+              <span class="al del">Delete</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── GEO SETTINGS ── -->
+    <div id="screen-geosettings" class="screen">
+      <div class="breadcrumb">CMS Admin → <span>Geo Pricing Settings</span></div>
+      <div class="topbar">
+        <div><h1>🌍 Geo Pricing Settings</h1><div class="sub">Global configuration for geo-based price detection and display.</div></div>
+        <button class="btn btn-primary">Save Settings</button>
+      </div>
+
+      <div class="info-banner" style="margin-top:14px">
+        💳 <strong>Card-only mode.</strong> All payments are processed via Stripe. No gateway selection is needed — Stripe handles all countries and currencies automatically.
+      </div>
+
+      <div class="two" style="margin-top:4px">
+        <div>
+          <div style="background:#fff;border:1px solid #ccc;padding:16px;border-radius:3px">
+            <div style="font-weight:bold;font-size:12px;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:6px">⚙ General Rules</div>
+            <div class="form-row">
+              <label>Detection Method</label>
+              <select><option>IP Address (Auto)</option><option>User Profile Country</option><option>Manual Only</option></select>
+            </div>
+            <div class="form-row">
+              <label>Fallback Price</label>
+              <select><option>Show Base NPR Price</option><option>Auto-convert via Exchange Rate</option></select>
+            </div>
+            <div class="form-row">
+              <label>Allow User Override</label>
+              <div class="tog on"></div>
+              <span class="hint">&nbsp;Let user manually select country</span>
+            </div>
+            <div class="form-row">
+              <label>Show USD Equivalent</label>
+              <div class="tog"></div>
+              <span class="hint">&nbsp;Show "≈ $X" below local price</span>
+            </div>
+            <div class="form-row">
+              <label>VPN Detection</label>
+              <div class="tog"></div>
+            </div>
+            <div class="form-row">
+              <label>Lock Price at Checkout</label>
+              <div class="tog on"></div>
+              <span class="hint">&nbsp;Don't recalculate after cart</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="background:#fff;border:1px solid #ccc;padding:16px;border-radius:3px">
+            <div style="font-weight:bold;font-size:12px;margin-bottom:8px;border-bottom:1px solid #eee;padding-bottom:6px">💳 Payment — Card Only via Stripe</div>
+            <div style="border:1px solid #635bff;background:#f5f4ff;padding:10px 12px;border-radius:3px;margin-bottom:10px;font-size:11px;color:#3a34a0">
+              <strong>Stripe</strong> is the single payment processor for all countries.<br>
+              Stripe accepts cards (Visa, Mastercard, Amex) globally and handles currency conversion automatically.
+            </div>
+            <table class="geo-tbl">
+              <thead><tr><th>Country</th><th>Currency charged</th><th>Processor</th></tr></thead>
+              <tbody>
+                <tr><td>🇳🇵 Nepal</td><td>NPR</td><td><span class="stripe-label">Stripe</span></td></tr>
+                <tr><td>🇮🇳 India</td><td>INR</td><td><span class="stripe-label">Stripe</span></td></tr>
+                <tr><td>🇺🇸 USA</td><td>USD</td><td><span class="stripe-label">Stripe</span></td></tr>
+                <tr><td>🇬🇧 UK</td><td>GBP</td><td><span class="stripe-label">Stripe</span></td></tr>
+                <tr><td>🇩🇪 Germany</td><td>EUR</td><td><span class="stripe-label">Stripe</span></td></tr>
+                <tr><td>🌐 All others</td><td>USD (fallback)</td><td><span class="stripe-label">Stripe</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #ccc;padding:16px;border-radius:3px;margin-top:16px">
+        <div style="font-weight:bold;font-size:12px;margin-bottom:10px">System Flow (Card Only)</div>
+        <div class="flow">
+          <div class="fbox">User opens<br>app</div><div class="farr">→</div>
+          <div class="fbox">IP detected<br>→ country</div><div class="farr">→</div>
+          <div class="fbox">CMS returns<br>local price</div><div class="farr">→</div>
+          <div class="fbox">User sees<br>price in local<br>currency</div><div class="farr">→</div>
+          <div class="fbox">Clicks pay<br>→ Stripe card<br>form</div><div class="farr">→</div>
+          <div class="fbox">Stripe charges<br>card in that<br>currency</div><div class="farr">→</div>
+          <div class="fbox">Payment<br>confirmed ✓</div>
+        </div>
+        <div style="font-size:10px;color:#888;margin-top:6px">
+          Same flow for every country — only the currency and amount changes. Gateway is always Stripe.
+        </div>
+      </div>
+    </div>
+
+    <!-- placeholders -->
+    <div id="screen-categories" class="screen">
+      <h1>Category Management</h1>
+      <div style="margin-top:20px;border:2px dashed #ccc;padding:40px;text-align:center;color:#aaa;background:#fff">[ Not part of geo pricing wireframe ]</div>
+    </div>
+    <div id="screen-orders" class="screen">
+      <h1>Order Management</h1>
+      <div style="margin-top:20px;border:2px dashed #ccc;padding:40px;text-align:center;color:#aaa;background:#fff">[ Not part of geo pricing wireframe ]</div>
+    </div>
+    <div id="screen-users" class="screen">
+      <h1>User Management</h1>
+      <div style="margin-top:20px;border:2px dashed #ccc;padding:40px;text-align:center;color:#aaa;background:#fff">[ Not part of geo pricing wireframe ]</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════ MODAL: ITEM GEO PRICING ════ -->
+<div id="item-modal" class="overlay" onclick="closeOnOverlay(event,'item-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      🌍 Geo Pricing — Agarbatti (STS-111)
+      <span class="modal-close" onclick="closeModal('item-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+
+      <div class="info-banner" style="margin-bottom:12px">
+        💳 All payments via <strong>Stripe (card only)</strong>. Just set the price and currency per country — no gateway selection needed.
+      </div>
+
+      <div class="form-row">
+        <label>Base Price (NPR)</label>
+        <input value="99" style="width:90px">
+        <span class="hint">Shown as fallback when no geo price is set for user's country</span>
+      </div>
+
+      <div class="sec-head">Country-Specific Prices</div>
+
+      <table class="geo-tbl">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Currency</th>
+            <th>Price</th>
+            <th>Payment</th>
+            <th>Active</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🇺🇸 United States</td>
+            <td>USD ($)</td>
+            <td><input value="1.20"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog on"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr>
+            <td>🇮🇳 India</td>
+            <td>INR (₹)</td>
+            <td><input value="99"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog on"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr>
+            <td>🇬🇧 United Kingdom</td>
+            <td>GBP (£)</td>
+            <td><input placeholder="enter price"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr style="background:#f9f9f9">
+            <td colspan="6">
+              <select style="font-size:11px;border:1px solid #aaa;padding:4px;margin-right:6px">
+                <option>+ Select country to add…</option>
+                <option>🇩🇪 Germany (EUR)</option>
+                <option>🇦🇺 Australia (AUD)</option>
+                <option>🇨🇦 Canada (CAD)</option>
+                <option>🇯🇵 Japan (JPY)</option>
+              </select>
+              <button class="btn btn-sm">Add Country</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">⚙ <strong>Fallback:</strong> Country not in list → show base NPR price (रू 99). All payments via card regardless of country.</div>
+
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-primary" onclick="closeModal('item-modal')">Save Geo Prices</button>
+        <button class="btn" onclick="closeModal('item-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ MODAL: PACKAGE GEO PRICING ════ -->
+<div id="pkg-modal" class="overlay" onclick="closeOnOverlay(event,'pkg-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      🌍 Geo Pricing — Lord Shiva Puja &nbsp;/lord-shiva-puja
+      <span class="modal-close" onclick="closeModal('pkg-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+
+      <div class="info-banner" style="margin-bottom:12px">
+        💳 All payments via <strong>Stripe (card only)</strong>. Just set the price and currency per country.
+      </div>
+
+      <div class="two" style="margin-bottom:12px">
+        <div>
+          <div class="form-row">
+            <label>Package Base Price (NPR)</label>
+            <input value="3,999" style="width:90px">
+          </div>
+          <div class="form-row">
+            <label>Package Status</label>
+            <select><option>Active</option><option>Inactive</option></select>
+          </div>
+        </div>
+        <div class="note" style="margin-top:0">
+          ℹ <strong>Package price ≠ sum of items.</strong><br>
+          You are setting the price for this whole bundle. Independent of individual item costs.
+        </div>
+      </div>
+
+      <div class="sec-head">Country-Specific Package Prices</div>
+
+      <table class="geo-tbl">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Currency</th>
+            <th>Package Price</th>
+            <th>Payment</th>
+            <th>Active</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🇺🇸 United States</td>
+            <td>USD ($)</td>
+            <td><input value="35.00"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog on"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr>
+            <td>🇮🇳 India</td>
+            <td>INR (₹)</td>
+            <td><input value="2,999"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog on"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr>
+            <td>🇬🇧 United Kingdom</td>
+            <td>GBP (£)</td>
+            <td><input value="28.00"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog on"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr>
+            <td>🇩🇪 Germany</td>
+            <td>EUR (€)</td>
+            <td><input placeholder="enter price"></td>
+            <td><span class="card-badge">💳 Card (Stripe)</span></td>
+            <td><div class="tog"></div></td>
+            <td><span class="al del">Remove</span></td>
+          </tr>
+          <tr style="background:#f9f9f9">
+            <td colspan="6">
+              <select style="font-size:11px;border:1px solid #aaa;padding:4px;margin-right:6px">
+                <option>+ Select country to add…</option>
+                <option>🇦🇺 Australia (AUD)</option>
+                <option>🇨🇦 Canada (CAD)</option>
+                <option>🇯🇵 Japan (JPY)</option>
+              </select>
+              <button class="btn btn-sm">Add Country</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">⚙ <strong>Fallback:</strong> Country not in list → show base NPR price (रू 3,999). All payments via card regardless of country.</div>
+
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-primary" onclick="closeModal('pkg-modal')">Save Package Geo Prices</button>
+        <button class="btn" onclick="closeModal('pkg-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  function showScreen(name, el) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeOnOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+</script>
+</body>
+</html>

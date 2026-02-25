@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DharmaBhav — Vendor CMS Wireframe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 12px; background: #f0f0f0; color: #111; }
+
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 210px; background: #fff; border-right: 2px solid #888; flex-shrink: 0; display: flex; flex-direction: column; }
+  .main { flex: 1; overflow-y: auto; background: #f5f5f5; }
+
+  /* sidebar */
+  .logo-area { padding: 14px; text-align: center; border-bottom: 1px solid #ddd; }
+  .logo-box { border: 1px solid #ccc; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #888; }
+  .role-badge { margin: 8px 14px; border: 1px solid #e87722; background: #fff3e0; padding: 5px 10px; border-radius: 3px; font-size: 10px; color: #e87722; font-weight: bold; text-align: center; }
+  .vendor-name { font-size: 11px; color: #555; text-align: center; margin: 0 14px 10px; }
+  .nav-item { padding: 10px 16px; border-bottom: 1px dashed #eee; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; user-select: none; }
+  .nav-item:hover { background: #fafafa; }
+  .nav-item.active { background: #fff3e0; font-weight: bold; border-left: 3px solid #e87722; }
+  .nav-item.disabled { color: #bbb; cursor: not-allowed; }
+  .nav-item.disabled:hover { background: none; }
+  .lock-icon { font-size: 10px; margin-left: auto; color: #ccc; }
+
+  .screen { display: none; padding: 22px 24px; }
+  .screen.active { display: block; }
+
+  .btn { border: 1px solid #333; padding: 7px 14px; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; border-radius: 3px; }
+  .btn:hover { background: #f0f0f0; }
+  .btn-primary { background: #e87722; color: #fff; border-color: #e87722; }
+  .btn-primary:hover { background: #cf6610; }
+  .btn-sm { padding: 4px 10px; font-size: 10px; }
+  .btn-suggest { background: #fff; border: 1px solid #e87722; color: #e87722; font-size: 10px; padding: 3px 9px; cursor: pointer; border-radius: 3px; }
+  .btn-suggest:hover { background: #fff3e0; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .topbar h1 { font-size: 20px; font-weight: bold; }
+  .topbar .sub { font-size: 11px; color: #666; margin-top: 3px; }
+
+  .stat-row { display: flex; gap: 12px; margin: 14px 0 16px; flex-wrap: wrap; }
+  .stat-card { border: 1px solid #ccc; background: #fff; padding: 11px 16px; border-radius: 4px; min-width: 120px; }
+  .stat-card .lbl { font-size: 10px; color: #777; }
+  .stat-card .val { font-size: 20px; font-weight: bold; margin-top: 3px; }
+  .val.orange { color: #e87722; }
+  .val.green  { color: #2a8; }
+  .val.red    { color: #c00; }
+  .val.blue   { color: #3a7bd5; }
+
+  /* banners */
+  .banner { border: 1px dashed #e87722; background: #fff8ee; padding: 9px 14px; font-size: 11px; color: #a05000; margin-bottom: 14px; border-radius: 3px; }
+  .info-banner { border: 1px dashed #3a7bd5; background: #eef4ff; padding: 9px 14px; font-size: 11px; color: #1a4a90; margin-bottom: 14px; border-radius: 3px; }
+  .readonly-banner { border: 1px dashed #aaa; background: #f5f5f5; padding: 9px 14px; font-size: 11px; color: #666; margin-bottom: 14px; border-radius: 3px; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th { background: #f0f0f0; border: 1px solid #bbb; padding: 8px 10px; text-align: left; font-size: 11px; font-weight: bold; }
+  td { border: 1px solid #ddd; padding: 8px 10px; vertical-align: middle; font-size: 11px; }
+  tr:hover td { background: #fafafa; }
+
+  .img-ph { width: 36px; height: 36px; border: 1px solid #ccc; background: #eee; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #999; flex-shrink: 0; }
+  .geo-tag { display: inline-block; border: 1px solid #aaa; padding: 2px 5px; font-size: 10px; margin: 1px; background: #f0f4ff; border-radius: 2px; }
+  .badge-green  { border: 1px solid #2a8; padding: 2px 8px; font-size: 10px; color: #2a8; border-radius: 2px; }
+  .badge-orange { border: 1px solid #e87722; padding: 2px 8px; font-size: 10px; color: #e87722; border-radius: 2px; }
+  .badge-blue   { border: 1px solid #3a7bd5; padding: 2px 8px; font-size: 10px; color: #3a7bd5; border-radius: 2px; }
+  .badge-grey   { border: 1px solid #aaa; padding: 2px 8px; font-size: 10px; color: #777; border-radius: 2px; }
+  .badge-red    { border: 1px solid #c00; padding: 2px 8px; font-size: 10px; color: #c00; border-radius: 2px; }
+
+  .al     { text-decoration: underline; cursor: pointer; margin-right: 8px; font-size: 11px; color: #333; }
+  .al.geo { color: #e87722; font-weight: bold; }
+  .al.del { color: #c00; }
+
+  /* read only field */
+  .ro-field { background: #f5f5f5; border: 1px solid #ddd; padding: 5px 8px; font-size: 11px; color: #555; border-radius: 2px; display: inline-block; }
+
+  /* pending suggestion row highlight */
+  .pending-row td { background: #fffde7; }
+
+  /* modal */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .overlay.open { display: flex; }
+  .modal-box { background: #fff; border: 2px solid #333; width: 700px; max-width: 95vw; max-height: 90vh; overflow-y: auto; border-radius: 4px; }
+  .modal-head { background: #222; color: #fff; padding: 9px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; position: sticky; top: 0; z-index: 1; }
+  .modal-close { cursor: pointer; font-size: 18px; }
+  .modal-body { padding: 18px; }
+
+  .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .form-row label { width: 160px; font-size: 11px; color: #555; flex-shrink: 0; }
+  .form-row input, .form-row select, .form-row textarea { border: 1px solid #aaa; padding: 5px 8px; font-size: 11px; border-radius: 2px; }
+  .form-row textarea { resize: vertical; width: 260px; height: 52px; }
+  .hint { font-size: 10px; color: #888; }
+
+  .sec-head { font-size: 11px; font-weight: bold; color: #444; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .note { border: 1px dashed #aaa; background: #fffde7; padding: 8px 10px; font-size: 11px; color: #555; margin-top: 8px; border-radius: 2px; }
+
+  .geo-tbl { width: 100%; border-collapse: collapse; }
+  .geo-tbl th { background: #eee; border: 1px solid #aaa; padding: 6px 9px; font-size: 10px; text-align: left; }
+  .geo-tbl td { border: 1px solid #ddd; padding: 7px 9px; font-size: 11px; }
+  .geo-tbl input { border: 1px solid #e87722; padding: 3px 6px; width: 100px; font-size: 11px; background: #fffde7; }
+
+  .breadcrumb { font-size: 10px; color: #888; margin-bottom: 12px; }
+  .breadcrumb span { color: #333; font-weight: bold; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .pkg-name  { font-weight: bold; font-size: 12px; }
+  .pkg-slug  { font-size: 10px; color: #888; }
+  .pkg-price { font-weight: bold; color: #e87722; }
+
+  /* order status colors */
+  .status-pending   { color: #e87722; border-color: #e87722; }
+  .status-confirmed { color: #2a8;    border-color: #2a8; }
+  .status-delivered { color: #3a7bd5; border-color: #3a7bd5; }
+
+  /* role comparison table */
+  .role-table th { background: #333; color: #fff; }
+  .role-table td.yes { color: #2a8; font-weight: bold; }
+  .role-table td.no  { color: #bbb; }
+  .role-table td.partial { color: #e87722; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ════ SIDEBAR — VENDOR ROLE ════ -->
+  <div class="sidebar">
+    <div class="logo-area"><div class="logo-box">[DharmaBhav Logo]</div></div>
+    <div class="role-badge">🏪 VENDOR / SHOPKEEPER</div>
+    <div class="vendor-name">Logged in as: Ram Prasad Store</div>
+    <div style="padding:6px 0;">
+      <div class="nav-item active" onclick="showScreen('v-dashboard', this)"><span>🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="showScreen('v-items', this)"><span>📦</span> My Items</div>
+      <div class="nav-item" onclick="showScreen('v-orders', this)"><span>📋</span> My Orders</div>
+      <div class="nav-item" onclick="showScreen('v-packages', this)"><span>🎁</span> Package Assignments</div>
+      <div class="nav-item" onclick="showScreen('v-suggestions', this)"><span>💬</span> Price Suggestions
+        <span style="background:#e87722;color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:auto">2</span>
+      </div>
+
+      <!-- locked items -->
+      <div style="margin-top:10px;padding:6px 16px;font-size:9px;color:#bbb;text-transform:uppercase;letter-spacing:1px">No Access</div>
+      <div class="nav-item disabled"><span>🗂</span> Category Management <span class="lock-icon">🔒</span></div>
+      <div class="nav-item disabled"><span>👤</span> User Management <span class="lock-icon">🔒</span></div>
+      <div class="nav-item disabled"><span>🌍</span> Geo Pricing Settings <span class="lock-icon">🔒</span></div>
+    </div>
+  </div>
+
+  <!-- ════ MAIN ════ -->
+  <div class="main">
+
+    <!-- ── VENDOR DASHBOARD ── -->
+    <div id="screen-v-dashboard" class="screen active">
+      <div class="breadcrumb">Vendor Portal → <span>Dashboard</span></div>
+      <div class="topbar">
+        <div>
+          <h1>Welcome, Ram Prasad Store 👋</h1>
+          <div class="sub">Here's a summary of your assigned items, orders, and pending price suggestions.</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">My Items</div><div class="val">8</div></div>
+        <div class="stat-card"><div class="lbl">My Orders (Today)</div><div class="val blue">4</div></div>
+        <div class="stat-card"><div class="lbl">Pending Orders</div><div class="val orange">2</div></div>
+        <div class="stat-card"><div class="lbl">Package Assignments</div><div class="val">3</div></div>
+        <div class="stat-card"><div class="lbl">Price Suggestions Pending</div><div class="val orange">2</div></div>
+        <div class="stat-card"><div class="lbl">Suggestions Approved</div><div class="val green">5</div></div>
+      </div>
+
+      <div class="info-banner">
+        ℹ You are logged in as a <strong>Vendor</strong>. You can manage your own items, view your orders, see your package assignments, and suggest prices. All price changes require admin approval.
+      </div>
+
+      <!-- quick summary panels -->
+      <div class="two">
+        <div style="background:#fff;border:1px solid #ccc;padding:14px;border-radius:3px">
+          <div style="font-weight:bold;font-size:12px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:6px">📋 Recent Orders</div>
+          <table>
+            <thead><tr><th>Order ID</th><th>Item</th><th>Qty</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>#1041</td><td>Agarbatti</td><td>2</td><td><span class="badge-orange status-pending">Pending</span></td></tr>
+              <tr><td>#1039</td><td>White Cloth</td><td>1</td><td><span class="badge-green status-confirmed">Confirmed</span></td></tr>
+              <tr><td>#1037</td><td>Cow Milk</td><td>3</td><td><span class="badge-blue status-delivered">Delivered</span></td></tr>
+              <tr><td>#1035</td><td>Agarbatti</td><td>1</td><td><span class="badge-blue status-delivered">Delivered</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:8px"><span class="al" onclick="showScreen('v-orders', document.querySelector('.nav-item:nth-child(3)'))">View all orders →</span></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ccc;padding:14px;border-radius:3px">
+          <div style="font-weight:bold;font-size:12px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:6px">💬 My Price Suggestions</div>
+          <table>
+            <thead><tr><th>Item</th><th>Suggested</th><th>Country</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="pending-row"><td>Agarbatti</td><td>$1.50</td><td>🇺🇸 USA</td><td><span class="badge-orange">Pending</span></td></tr>
+              <tr class="pending-row"><td>Cow Ghee</td><td>₹420</td><td>🇮🇳 India</td><td><span class="badge-orange">Pending</span></td></tr>
+              <tr><td>White Cloth</td><td>£1.8</td><td>🇬🇧 UK</td><td><span class="badge-green">Approved</span></td></tr>
+              <tr><td>Cow Milk</td><td>$1.00</td><td>🇺🇸 USA</td><td><span class="badge-red">Rejected</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:8px"><span class="al" onclick="showScreen('v-suggestions', document.querySelectorAll('.nav-item')[4])">View all suggestions →</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY ITEMS ── -->
+    <div id="screen-v-items" class="screen">
+      <div class="breadcrumb">Vendor Portal → <span>My Items</span></div>
+      <div class="topbar">
+        <div>
+          <h1>My Items</h1>
+          <div class="sub">Items assigned to you by admin. You can update stock status and suggest prices.</div>
+        </div>
+      </div>
+
+      <div class="readonly-banner">
+        🔒 <strong>Prices are set by admin.</strong> You can suggest a new price using the "Suggest Price" button — admin will review and approve. You cannot directly edit prices or geo prices.
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Total My Items</div><div class="val">8</div></div>
+        <div class="stat-card"><div class="lbl">In Stock</div><div class="val green">6</div></div>
+        <div class="stat-card"><div class="lbl">Out of Stock</div><div class="val red">2</div></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Item Details</th>
+            <th>Current Base Price (NPR)</th>
+            <th>Geo Prices (set by admin)</th>
+            <th>Stock Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Agarbatti</strong><br><span style="color:#888">10x agarbatti</span></td>
+            <td><span class="ro-field">रू 99</span></td>
+            <td>
+              <span class="geo-tag">🇺🇸 $1.2</span>
+              <span class="geo-tag">🇮🇳 ₹99</span>
+            </td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>In Stock</option>
+                <option>Out of Stock</option>
+              </select>
+            </td>
+            <td>
+              <span class="al" onclick="openModal('item-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>White Cloth</strong><br><span style="color:#888">1 meter white cloth</span></td>
+            <td><span class="ro-field">रू 199</span></td>
+            <td>
+              <span class="geo-tag">🇺🇸 $2.4</span>
+              <span class="geo-tag">🇮🇳 ₹199</span>
+              <span class="geo-tag">🇬🇧 £1.5</span>
+            </td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>In Stock</option>
+                <option>Out of Stock</option>
+              </select>
+            </td>
+            <td>
+              <span class="al" onclick="openModal('item-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Cow Milk</strong><br><span style="color:#888">1 ltr holy desi cow milk</span></td>
+            <td><span class="ro-field">रू 100</span></td>
+            <td><span style="font-size:10px;color:#888">No geo prices set by admin yet</span></td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>In Stock</option>
+                <option>Out of Stock</option>
+              </select>
+            </td>
+            <td>
+              <span class="al" onclick="openModal('item-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="img-ph">IMG</div></td>
+            <td><strong>Cow Ghee</strong><br><span style="color:#888">Pure ghee - 1/2 ltr</span></td>
+            <td><span class="ro-field">रू 399</span></td>
+            <td><span style="font-size:10px;color:#888">No geo prices set by admin yet</span></td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option selected>Out of Stock</option>
+                <option>In Stock</option>
+              </select>
+            </td>
+            <td>
+              <span class="al" onclick="openModal('item-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── MY ORDERS ── -->
+    <div id="screen-v-orders" class="screen">
+      <div class="breadcrumb">Vendor Portal → <span>My Orders</span></div>
+      <div class="topbar">
+        <div>
+          <h1>My Orders</h1>
+          <div class="sub">Orders placed by customers for your items. You can update order status.</div>
+        </div>
+      </div>
+
+      <div class="readonly-banner">
+        🔒 You can only see orders linked to your assigned items. Orders for other vendors are not visible to you.
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="lbl">Total Orders</div><div class="val">18</div></div>
+        <div class="stat-card"><div class="lbl">Pending</div><div class="val orange">2</div></div>
+        <div class="stat-card"><div class="lbl">Confirmed</div><div class="val blue">5</div></div>
+        <div class="stat-card"><div class="lbl">Delivered</div><div class="val green">11</div></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price Paid</th>
+            <th>Country</th>
+            <th>Payment</th>
+            <th>Order Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="pending-row">
+            <td>#1041</td>
+            <td>Sita Sharma</td>
+            <td>Agarbatti</td>
+            <td>2</td>
+            <td>रू 198</td>
+            <td>🇳🇵 Nepal</td>
+            <td>💳 Card</td>
+            <td><span class="badge-orange">Pending</span></td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>Pending</option>
+                <option>Confirmed</option>
+                <option>Delivered</option>
+              </select>
+              <button class="btn-sm btn" style="margin-left:4px">Update</button>
+            </td>
+          </tr>
+          <tr class="pending-row">
+            <td>#1040</td>
+            <td>John D.</td>
+            <td>White Cloth</td>
+            <td>1</td>
+            <td>$2.40</td>
+            <td>🇺🇸 USA</td>
+            <td>💳 Card</td>
+            <td><span class="badge-orange">Pending</span></td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>Pending</option>
+                <option>Confirmed</option>
+                <option>Delivered</option>
+              </select>
+              <button class="btn-sm btn" style="margin-left:4px">Update</button>
+            </td>
+          </tr>
+          <tr>
+            <td>#1039</td>
+            <td>Priya R.</td>
+            <td>White Cloth</td>
+            <td>1</td>
+            <td>₹199</td>
+            <td>🇮🇳 India</td>
+            <td>💳 Card</td>
+            <td><span class="badge-green">Confirmed</span></td>
+            <td>
+              <select style="border:1px solid #aaa;padding:3px 6px;font-size:11px">
+                <option>Confirmed</option>
+                <option>Delivered</option>
+              </select>
+              <button class="btn-sm btn" style="margin-left:4px">Update</button>
+            </td>
+          </tr>
+          <tr>
+            <td>#1037</td>
+            <td>Ram B.</td>
+            <td>Cow Milk</td>
+            <td>3</td>
+            <td>रू 300</td>
+            <td>🇳🇵 Nepal</td>
+            <td>💳 Card</td>
+            <td><span class="badge-blue status-delivered">Delivered</span></td>
+            <td><span style="font-size:10px;color:#aaa">No further action</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── PACKAGE ASSIGNMENTS ── -->
+    <div id="screen-v-packages" class="screen">
+      <div class="breadcrumb">Vendor Portal → <span>Package Assignments</span></div>
+      <div class="topbar">
+        <div>
+          <h1>Package Assignments</h1>
+          <div class="sub">Packages you have been assigned to supply items for.</div>
+        </div>
+      </div>
+
+      <div class="readonly-banner">
+        🔒 Package prices and geo prices are set by admin only. You can view package details and suggest prices — you cannot edit packages directly.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Your Items in Package</th>
+            <th>Package Base Price (NPR)</th>
+            <th>Geo Prices (set by admin)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Saraswati Mata Puja</div><div class="pkg-slug">/saraswati-mata-puja</div></div>
+              </div>
+            </td>
+            <td>
+              <span class="geo-tag" style="background:#edf4ff">Agarbatti</span>
+              <span class="geo-tag" style="background:#edf4ff">Mango Leaves</span>
+            </td>
+            <td><span class="ro-field">रू 170</span></td>
+            <td><span class="geo-tag">🇺🇸 $2.5</span><span class="geo-tag">🇮🇳 ₹149</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al" onclick="openModal('pkg-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-pkg-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Lord Shiva Puja</div><div class="pkg-slug">/lord-shiva-puja</div></div>
+              </div>
+            </td>
+            <td>
+              <span class="geo-tag" style="background:#edf4ff">Bel Patra</span>
+              <span class="geo-tag" style="background:#edf4ff">Cow Milk</span>
+              <span class="geo-tag" style="background:#edf4ff">Cow Ghee</span>
+            </td>
+            <td><span class="ro-field">रू 3,999</span></td>
+            <td><span class="geo-tag">🇺🇸 $35</span><span class="geo-tag">🇮🇳 ₹2,999</span><span class="geo-tag">🇬🇧 £28</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al" onclick="openModal('pkg-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-pkg-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="img-ph">IMG</div>
+                <div><div class="pkg-name">Shree Ganesh Puja</div><div class="pkg-slug">/shree-ganesh-puja</div></div>
+              </div>
+            </td>
+            <td>
+              <span class="geo-tag" style="background:#edf4ff">Agarbatti</span>
+            </td>
+            <td><span class="ro-field">रू 130</span></td>
+            <td><span style="font-size:10px;color:#888">No geo prices set yet</span></td>
+            <td><span class="badge-green">Active</span></td>
+            <td>
+              <span class="al" onclick="openModal('pkg-detail-modal')">View Details</span>
+              <button class="btn-suggest" onclick="openModal('suggest-pkg-modal')">💬 Suggest Price</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── PRICE SUGGESTIONS ── -->
+    <div id="screen-v-suggestions" class="screen">
+      <div class="breadcrumb">Vendor Portal → <span>Price Suggestions</span></div>
+      <div class="topbar">
+        <div>
+          <h1>My Price Suggestions</h1>
+          <div class="sub">Prices you have suggested to admin. Admin will approve or reject each one.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('suggest-modal')">+ New Suggestion</button>
+      </div>
+
+      <div class="info-banner">
+        💬 When admin approves your suggestion, the price will be updated automatically. You will be notified of the decision.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Item / Package</th>
+            <th>Country</th>
+            <th>Current Price</th>
+            <th>Your Suggested Price</th>
+            <th>Reason</th>
+            <th>Submitted</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="pending-row">
+            <td><span class="badge-grey">Item</span></td>
+            <td><strong>Agarbatti</strong></td>
+            <td>🇺🇸 USA (USD)</td>
+            <td>$1.20</td>
+            <td><strong>$1.50</strong></td>
+            <td style="font-size:10px;color:#555">Cost of goods increased</td>
+            <td style="font-size:10px;color:#888">Today, 10:30am</td>
+            <td><span class="badge-orange">Pending</span></td>
+          </tr>
+          <tr class="pending-row">
+            <td><span class="badge-grey">Item</span></td>
+            <td><strong>Cow Ghee</strong></td>
+            <td>🇮🇳 India (INR)</td>
+            <td>₹399</td>
+            <td><strong>₹420</strong></td>
+            <td style="font-size:10px;color:#555">Market rate adjustment</td>
+            <td style="font-size:10px;color:#888">Today, 9:15am</td>
+            <td><span class="badge-orange">Pending</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge-grey">Item</span></td>
+            <td><strong>White Cloth</strong></td>
+            <td>🇬🇧 UK (GBP)</td>
+            <td>£1.50</td>
+            <td><strong>£1.80</strong></td>
+            <td style="font-size:10px;color:#555">Import cost increase</td>
+            <td style="font-size:10px;color:#888">Yesterday</td>
+            <td><span class="badge-green">✓ Approved</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge-grey">Item</span></td>
+            <td><strong>Cow Milk</strong></td>
+            <td>🇺🇸 USA (USD)</td>
+            <td>रू 100 (base)</td>
+            <td><strong>$1.00</strong></td>
+            <td style="font-size:10px;color:#555">Suggest USD pricing</td>
+            <td style="font-size:10px;color:#888">3 days ago</td>
+            <td><span class="badge-red">✗ Rejected</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge-blue">Package</span></td>
+            <td><strong>Lord Shiva Puja</strong></td>
+            <td>🇮🇳 India (INR)</td>
+            <td>₹2,999</td>
+            <td><strong>₹3,199</strong></td>
+            <td style="font-size:10px;color:#555">Items cost more now</td>
+            <td style="font-size:10px;color:#888">4 days ago</td>
+            <td><span class="badge-green">✓ Approved</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+
+<!-- ════ MODAL: SUGGEST PRICE (item) ════ -->
+<div id="suggest-modal" class="overlay" onclick="closeOnOverlay(event,'suggest-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      💬 Suggest a Price — Agarbatti
+      <span class="modal-close" onclick="closeModal('suggest-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+
+      <div class="info-banner">
+        Your suggestion will be sent to admin for review. The current price will not change until admin approves.
+      </div>
+
+      <div class="form-row">
+        <label>Item</label>
+        <span class="ro-field">Agarbatti (STS-111)</span>
+      </div>
+      <div class="form-row">
+        <label>Current Base Price (NPR)</label>
+        <span class="ro-field">रू 99</span>
+      </div>
+
+      <div class="sec-head">Suggest Country-Specific Price</div>
+
+      <table class="geo-tbl">
+        <thead>
+          <tr><th>Country</th><th>Current Price</th><th>Your Suggested Price</th><th>Currency</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🇺🇸 United States</td>
+            <td><span class="ro-field">$1.20</span></td>
+            <td><input placeholder="e.g. 1.50"></td>
+            <td>USD</td>
+          </tr>
+          <tr>
+            <td>🇮🇳 India</td>
+            <td><span class="ro-field">₹99</span></td>
+            <td><input placeholder="e.g. 110"></td>
+            <td>INR</td>
+          </tr>
+          <tr>
+            <td>🇬🇧 United Kingdom</td>
+            <td><span class="ro-field">£1.50</span></td>
+            <td><input placeholder="e.g. 1.80"></td>
+            <td>GBP</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="form-row" style="margin-top:14px">
+        <label>Reason for suggestion</label>
+        <textarea placeholder="e.g. Cost of goods has increased, market rate changed..."></textarea>
+      </div>
+
+      <div class="note">⚙ Only filled fields will be submitted. Leave blank if you have no suggestion for that country.</div>
+
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-primary" onclick="closeModal('suggest-modal')">Submit Suggestion</button>
+        <button class="btn" onclick="closeModal('suggest-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ MODAL: ITEM DETAIL (read only) ════ -->
+<div id="item-detail-modal" class="overlay" onclick="closeOnOverlay(event,'item-detail-modal')">
+  <div class="modal-box" style="width:560px">
+    <div class="modal-head">
+      📦 Item Details — Agarbatti (read only)
+      <span class="modal-close" onclick="closeModal('item-detail-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="readonly-banner">🔒 This is a read-only view. Contact admin to change item details or prices.</div>
+      <div class="form-row"><label>Item Name</label><span class="ro-field">Agarbatti</span></div>
+      <div class="form-row"><label>Description</label><span class="ro-field">10x agarbatti</span></div>
+      <div class="form-row"><label>SKU</label><span class="ro-field">STS-111</span></div>
+      <div class="form-row"><label>Base Price (NPR)</label><span class="ro-field">रू 99</span></div>
+      <div class="form-row"><label>Category</label><span class="ro-field">Krischl Puja</span></div>
+      <div class="form-row"><label>Payment Method</label><span class="ro-field">💳 Card (CyberSource)</span></div>
+      <div class="sec-head">Geo Prices (set by admin)</div>
+      <table class="geo-tbl">
+        <thead><tr><th>Country</th><th>Price</th><th>Currency</th></tr></thead>
+        <tbody>
+          <tr><td>🇺🇸 USA</td><td>$1.20</td><td>USD</td></tr>
+          <tr><td>🇮🇳 India</td><td>₹99</td><td>INR</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <button class="btn-suggest" onclick="closeModal('item-detail-modal'); openModal('suggest-modal')">💬 Suggest a Price Change</button>
+        <button class="btn" onclick="closeModal('item-detail-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ MODAL: SUGGEST PRICE (package) ════ -->
+<div id="suggest-pkg-modal" class="overlay" onclick="closeOnOverlay(event,'suggest-pkg-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      💬 Suggest a Price — Lord Shiva Puja (Package)
+      <span class="modal-close" onclick="closeModal('suggest-pkg-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="info-banner">
+        Your suggestion will be sent to admin for review. Package prices won't change until admin approves.
+      </div>
+      <div class="form-row"><label>Package</label><span class="ro-field">Lord Shiva Puja</span></div>
+      <div class="form-row"><label>Base Price (NPR)</label><span class="ro-field">रू 3,999</span></div>
+      <div class="sec-head">Suggest Country-Specific Package Price</div>
+      <table class="geo-tbl">
+        <thead><tr><th>Country</th><th>Current Price</th><th>Your Suggested Price</th><th>Currency</th></tr></thead>
+        <tbody>
+          <tr><td>🇺🇸 USA</td><td><span class="ro-field">$35.00</span></td><td><input placeholder="e.g. 38.00"></td><td>USD</td></tr>
+          <tr><td>🇮🇳 India</td><td><span class="ro-field">₹2,999</span></td><td><input placeholder="e.g. 3199"></td><td>INR</td></tr>
+          <tr><td>🇬🇧 UK</td><td><span class="ro-field">£28.00</span></td><td><input placeholder="e.g. 30.00"></td><td>GBP</td></tr>
+        </tbody>
+      </table>
+      <div class="form-row" style="margin-top:14px">
+        <label>Reason</label>
+        <textarea placeholder="e.g. Supply costs for included items have increased..."></textarea>
+      </div>
+      <div class="note">⚙ Only filled fields will be submitted as suggestions.</div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-primary" onclick="closeModal('suggest-pkg-modal')">Submit Suggestion</button>
+        <button class="btn" onclick="closeModal('suggest-pkg-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: PACKAGE DETAIL ════ -->
+<div id="pkg-detail-modal" class="overlay" onclick="closeOnOverlay(event,'pkg-detail-modal')">
+  <div class="modal-box" style="width:560px">
+    <div class="modal-head">
+      🎁 Package Details — Lord Shiva Puja (read only)
+      <span class="modal-close" onclick="closeModal('pkg-detail-modal')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="readonly-banner">🔒 Read-only view. Prices and package contents are managed by admin.</div>
+      <div class="form-row"><label>Package Name</label><span class="ro-field">Lord Shiva Puja</span></div>
+      <div class="form-row"><label>Base Price (NPR)</label><span class="ro-field">रू 3,999</span></div>
+      <div class="form-row"><label>Status</label><span class="badge-green">Active</span></div>
+      <div class="form-row"><label>Payment Method</label><span class="ro-field">💳 Card (CyberSource)</span></div>
+      <div class="sec-head">Your Items in This Package</div>
+      <table class="geo-tbl">
+        <thead><tr><th>Item</th><th>Qty in Package</th></tr></thead>
+        <tbody>
+          <tr><td>Bel Patra</td><td>1 handful</td></tr>
+          <tr><td>Cow Milk</td><td>1 ltr</td></tr>
+          <tr><td>Cow Ghee</td><td>1/2 ltr</td></tr>
+        </tbody>
+      </table>
+      <div class="sec-head">Geo Prices (set by admin)</div>
+      <table class="geo-tbl">
+        <thead><tr><th>Country</th><th>Price</th><th>Currency</th></tr></thead>
+        <tbody>
+          <tr><td>🇺🇸 USA</td><td>$35.00</td><td>USD</td></tr>
+          <tr><td>🇮🇳 India</td><td>₹2,999</td><td>INR</td></tr>
+          <tr><td>🇬🇧 UK</td><td>£28.00</td><td>GBP</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <button class="btn-suggest" onclick="closeModal('pkg-detail-modal'); openModal('suggest-pkg-modal')">💬 Suggest a Price Change</button>
+        <button class="btn" onclick="closeModal('pkg-detail-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(name, el) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item:not(.disabled)').forEach(n => n.classList.remove('active'));
+    if (el && !el.classList.contains('disabled')) el.classList.add('active');
+  }
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeOnOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+</script>
+</body>
+</html>
